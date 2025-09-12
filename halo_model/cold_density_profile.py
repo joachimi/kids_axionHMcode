@@ -9,9 +9,30 @@ from cosmology.basic_cosmology import func_rho_comp_0
 from cosmology.overdensities import func_D_z_norm, func_r_vir, func_Delta_vir
 from cosmology.variance import func_nu
 
+# use AGN feedback version
+do_agn = True
+
 # Global cache for the interpolator
 _concentration_interpolator_cache = None
 _zguess_interpolator_cache = None
+
+def get_feedback_params(log_T_AGN:float):
+    '''
+    Maps one-Param baryon feedback model from HMCode2020 to 6 baryonic parameters
+    Uses parameters from Table 5 in Mead et al. (2021)
+    This fit was obtained using the vanilla halo model! 
+    '''
+    theta = log_T_AGN - 7.8
+    params = {
+        'B0': 3.44-0.496*theta,
+        'Bz': -0.0671-0.0371*theta,
+        'Mb0': np.power(10, 13.87+1.81*theta), # [Msun/h]
+        'Mbz': -0.108+0.195*theta,
+        'f0': (2.01-0.3*theta)*1e-2,
+        'fz': 0.409+0.0224*theta,
+    }
+    return params
+
 
 #find z_formation given by Mead 2020 eq. 21
 def func_z_formation(M, k, PS, cosmo_dic, Omega_0, f = 0.01):
@@ -48,7 +69,13 @@ def func_conc_param(M, k, PS, cosmo_dic, Omega_0, c_min, axion_dic=None):
     returns the concentration parameter as defined in
     https://arxiv.org/abs/2009.01858 in eq. 20
     """
-    B = c_min
+    
+    if (do_agn):
+        feedback_params = get_feedback_params(cosmo_dic['log_T_AGN'])
+        B = feedback_params['B0'] * np.power(10, cosmo_dic['z'] * feedback_params['Bz'])
+    else:
+        B = c_min
+
     if 'gamma_1' in cosmo_dic and 'gamma_2' in cosmo_dic:
         # Implementing 2111.01199 Eq. (33) for mixed dark matter
         #Only apply correction for cold DM halos > M_cut
@@ -116,6 +143,15 @@ def func_dens_profile_kspace(M, k, PS, cosmo_dic, hmcode_dic, Omega_0, c_min, et
     summand3 = - np.sin(k_R_vir) / (a+k_R_vir)
     
     dens_profile_kspace = 1. / func_for_norm_factor(concentration)[:, None] * (summand1 + summand2 + summand3)
+
+    if (do_agn):
+        feedback_params = get_feedback_params(cosmo_dic['log_T_AGN'])
+        Mb = feedback_params['Mb0'] * np.power(10, cosmo_dic['z'] * feedback_params['Mbz'])
+        fstar = feedback_params['f0'] * np.power(10, cosmo_dic['z'] * feedback_params['fz'])
+
+        fg = (cosmo_dic['Omega_b_0']/cosmo_dic['Omega_db_0'] - fstar)*(M/Mb)**2/(1.+(M/Mb)**2) # Gas content (Eq. 24 with beta=2)
+        dens_profile_kspace = (cosmo_dic['Omega_d_0']/cosmo_dic['Omega_db_0'] + fg) * dens_profile_kspace + fstar
+
     return dens_profile_kspace 
 
 #delta_char for the NFW profile

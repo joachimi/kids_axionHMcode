@@ -59,16 +59,16 @@ print("omega_m = {0} \nomega_cdm = {1} \nomega_ax = {2} \nomega_b = {3} \nm_ax =
 print('-' * 50)
 print("axionCAMB is running. Computes transfer function for cosmology with a axion fraction of {}"
       .format(cosmos['Omega_ax_0']/(cosmos['Omega_ax_0']+cosmos['Omega_d_0'])))
-axionCAMB_wrapper.axioncamb_params('paramfiles/paramfile_axionCAMB.txt', 
-                                    cosmos, output_root='paramfiles/cosmos', print_info = False)
-axionCAMB_wrapper.run_axioncamb('paramfiles/paramfile_axionCAMB.txt', 
-                                 axionCAMB_exe_path, cosmos, print_info = False)
+#axionCAMB_wrapper.axioncamb_params('paramfiles/paramfile_axionCAMB.txt', 
+#                                    cosmos, output_root='paramfiles/cosmos', print_info = False)
+#axionCAMB_wrapper.run_axioncamb('paramfiles/paramfile_axionCAMB.txt', 
+#                                 axionCAMB_exe_path, cosmos, print_info = False)
 
 print("axionCAMB is running. Computes transfer function for a LCDM cosmology")
-axionCAMB_wrapper.axioncamb_params('paramfiles/paramfile_axionCAMB_LCDM.txt', 
-                                   cosmos_LCDM, output_root='paramfiles/cosmos_LCDM', print_info = False)
-axionCAMB_wrapper.run_axioncamb('paramfiles/paramfile_axionCAMB_LCDM.txt', 
-                                axionCAMB_exe_path, cosmos_LCDM, print_info = False)
+#axionCAMB_wrapper.axioncamb_params('paramfiles/paramfile_axionCAMB_LCDM.txt', 
+#                                   cosmos_LCDM, output_root='paramfiles/cosmos_LCDM', print_info = False)
+#axionCAMB_wrapper.run_axioncamb('paramfiles/paramfile_axionCAMB_LCDM.txt', 
+#                                axionCAMB_exe_path, cosmos_LCDM, print_info = False)
 print("computation time for axionCAMB: {:.0f} s".format(time.time() -start))
 
 start = time.time()
