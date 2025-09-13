@@ -150,6 +150,7 @@ def func_dens_profile_kspace(M, k, PS, cosmo_dic, hmcode_dic, Omega_0, c_min, et
         fstar = feedback_params['f0'] * np.power(10, cosmo_dic['z'] * feedback_params['fz'])
 
         fg = (cosmo_dic['Omega_b_0']/cosmo_dic['Omega_db_0'] - fstar)*(M/Mb)**2/(1.+(M/Mb)**2) # Gas content (Eq. 24 with beta=2)
+        fg = np.repeat(fg[:,None], len(k), axis=1)   # match dimension of dens_profile_kspace; fg is independent of k
         dens_profile_kspace = (cosmo_dic['Omega_d_0']/cosmo_dic['Omega_db_0'] + fg) * dens_profile_kspace + fstar
 
     return dens_profile_kspace 
